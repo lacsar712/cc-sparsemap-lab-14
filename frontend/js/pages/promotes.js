@@ -1,6 +1,25 @@
 (function () {
   const api = "/api/promotes";
   const title = "升正放行";
+  async function loadReport() {
+    const key = ((document.getElementById("report-key") || {}).value || "PRM-A").trim();
+    const box = document.getElementById("report-detail-box");
+    const full = document.getElementById("btn-report-full");
+    if (full) full.setAttribute("href", "/report.html?key=" + encodeURIComponent(key));
+    try {
+      const data = await SMGate.reportDetail(key);
+      SMGate.renderReportDetail(box, data);
+    } catch (e) {
+      if (box) box.innerHTML = "<div class='reject-box'>报告详情读取失败：" + SMGate.esc(e.message || e) + "</div>";
+      SM.flash(e, true);
+    }
+  }
+  async function refreshGateBoard() {
+    try {
+      const board = await SMGate.surfaces();
+      SMGate.renderBoard(document.getElementById("gate-board"), board);
+    } catch (e) { /* 看板失败不阻塞升正表 */ }
+  }
   async function refresh() {
     const rows = await SM.get(api);
     SM.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "promo_code"]);
@@ -12,6 +31,8 @@
       page: page,
       bundle_head: (bundle.lines || []).slice(0, 2)
     }, null, 2);
+    await refreshGateBoard();
+    await loadReport();
   }
   function bind() {
     SM.wireChrome();
@@ -37,6 +58,21 @@
       } catch (ex) { SM.flash(ex, true); }
     };
 
+    const rl = document.getElementById("btn-report-load");
+    if (rl) rl.onclick = () => loadReport().catch((e) => SM.flash(e, true));
+    const rs = document.getElementById("btn-report-seal");
+    if (rs) rs.onclick = async () => {
+      const key = ((document.getElementById("report-key") || {}).value || "PRM-A").trim();
+      rs.disabled = true;
+      try {
+        await SMGate.seal(key, "已升正");
+        SM.flash("报告 " + key + " 已封板：试区段图回写口封死，三页同挂回写禁", false);
+        await refresh();
+      } catch (ex) { SM.flash(ex, true); } finally { rs.disabled = false; }
+    };
+    const rk = document.getElementById("report-key");
+    if (rk) rk.addEventListener("keydown", (e) => { if (e.key === "Enter") loadReport().catch((x) => SM.flash(x, true)); });
+    document.addEventListener("smgate:changed", () => { refreshGateBoard().catch(() => {}); loadReport().catch(() => {}); });
   }
   function start() {
     bind();

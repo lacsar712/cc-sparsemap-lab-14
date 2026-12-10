@@ -63,6 +63,10 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     item = get_item(item_id)
     if not item:
         raise ValueError("写入后读取失败")
+    # sparsemap-14：报告详情升正即封板，试区段图回写口对同一报告键立即封死。
+    if str(item.get("status") or "") == "已升正":
+        from services import writeback_gate
+        writeback_gate.seal_from_promote(str(item.get("promo_code") or ""), actor)
     return item
 
 
@@ -90,6 +94,10 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     item = get_item(item_id)
     if not item:
         raise ValueError("记录不存在")
+    # sparsemap-14：状态流转到「已升正」的瞬间封死该报告键的试区段图回写口。
+    if status == "已升正":
+        from services import writeback_gate
+        writeback_gate.seal_from_promote(str(item.get("promo_code") or old.get("promo_code") or ""), actor)
     return item
 
 

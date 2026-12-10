@@ -125,3 +125,94 @@ th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; f
   .sm-rail { width: 168px; padding: 12px 8px; }
   .sm-main { margin-left: 168px; padding: 12px; }
 }
+
+/* ===== sparsemap-14 · 回写闸门三页共挂 ===== */
+.gate-banner {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfdfd, #f1f7f8);
+  padding: 12px 14px;
+  margin: 10px 0 14px;
+}
+.gate-banner-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gate-banner-meta { margin-top: 8px; font-size: .86rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.gate-banner-actions { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gate-key { font-size: .9rem; color: var(--ink); }
+.gate-word-ban { color: var(--warn); }
+.gate-link { font-size: .86rem; color: var(--teal); text-decoration: none; border-bottom: 1px dashed var(--teal); }
+.gate-link:hover { color: var(--teal-2); }
+.gate-seal-chip { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+.gate-seal-chip.sealed { background: #ffe4e6; color: var(--warn); border: 1px solid #fda4af; }
+.gate-seal-chip.open { background: #d1fae5; color: var(--ok); border: 1px solid #6ee7b7; }
+
+/* 唯一当班灯：任何时刻只有一个 .gate-badge 出现在容器里（后端 XOR 裁定）。 */
+.gate-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.gate-badge .gate-lamp-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(16, 38, 43, .08); }
+.gate-badge.lamp-trial { background: #ffe4e6; color: var(--warn); border-color: #fda4af; }
+.gate-badge.lamp-go { background: #d1fae5; color: var(--ok); border-color: #6ee7b7; }
+.gate-badge.lamp-trial_draft, .gate-badge.lamp-open { background: #e2e8f0; color: #334155; border-color: var(--line); }
+.gate-badge.tone-warn { box-shadow: 0 0 0 2px rgba(159, 18, 57, .12); }
+.gate-badge.tone-ok { box-shadow: 0 0 0 2px rgba(4, 120, 87, .12); }
+.gate-badge[data-single="1"]::after { content: ""; }
+
+.reject-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: #fff1f2; border: 1px solid #fda4af; border-left: 5px solid var(--warn);
+  color: #881337; font-size: .88rem; line-height: 1.6;
+}
+.reject-box.compact { margin-top: 6px; padding: 8px 10px; font-size: .84rem; }
+.reject-box ul { margin: 6px 0 0; padding-left: 20px; }
+.gate-notice {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: #f0fdfa; border: 1px solid #5eead4; border-left: 5px solid var(--teal);
+  color: #134e4a; font-size: .88rem; line-height: 1.6;
+}
+.btn-gate-clear, .btn-gate-seal {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--warn);
+  background: var(--warn); color: #fff; font-size: .86rem; cursor: pointer;
+}
+.btn-gate-clear:hover, .btn-gate-seal:hover { filter: brightness(1.08); }
+.btn-gate-clear:disabled, .btn-gate-seal:disabled { opacity: .5; cursor: not-allowed; }
+
+.gate-board-head { font-size: .9rem; color: var(--muted); margin: 6px 0 10px; }
+.gate-board { display: flex; flex-direction: column; gap: 10px; }
+.gate-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+.gate-row.is-red { border-color: #fda4af; background: #fff7f8; box-shadow: 0 0 0 1px rgba(159, 18, 57, .08); }
+.gate-row-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gate-row-key { font-size: .95rem; }
+.gate-counts { font-size: .84rem; color: var(--muted); margin-left: auto; }
+.gate-row-actions { margin-top: 8px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.sniff-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.sniff-progress { margin: 8px 0 12px; }
+.progress-track { height: 10px; border-radius: 999px; background: #dde7e9; overflow: hidden; border: 1px solid var(--line); }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal-2), var(--teal)); transition: width .25s ease; }
+.progress-fill.bad { background: linear-gradient(90deg, #fb7185, var(--warn)); }
+.sniff-stats { margin-top: 8px; font-size: .86rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.sniff-table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.sniff-table { font-size: .82rem; }
+.sniff-table tr.row-shadow { background: #fff1f2; }
+.sniff-table .sniff-reason { color: #881337; max-width: 280px; }
+
+.report-detail-top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .report-detail-top { grid-template-columns: 1fr; } }
+.report-badge-col { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.kv-table th { width: 110px; color: var(--muted); font-weight: 600; }
+.reconcile-counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+.count-card { flex: 1 1 120px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px; text-align: center; }
+.count-card.red { border-color: #fda4af; background: #fff1f2; }
+.count-num { display: block; font-size: 1.7rem; font-weight: 800; color: var(--teal); }
+.count-card.red .count-num { color: var(--warn); }
+.count-label { font-size: .82rem; color: var(--muted); }
+.reconcile-checks { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.reconcile-checks li { font-size: .86rem; line-height: 1.5; }
+.reconcile-checks li.check-bad { background: #fff1f2; border-radius: 8px; padding: 6px 10px; }
+.surface-reasons { border-top: 1px dashed var(--line); padding-top: 10px; }
+.surface-reasons h4 { margin: 6px 0; }
+.reason-line { font-size: .85rem; line-height: 1.6; margin: 4px 0; }
+.trial-writeback-box { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.trial-writeback-box label { display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }

@@ -7,6 +7,7 @@ from typing import Any
 
 from services.map_core import flags_from_rows, pin_digest, probe_payload, promote_gate
 from services.span_ledger import live_used
+from services import writeback_gate
 
 CHAIN = "卷册登记 → 区段分配 → 打洞回收 → 区段日志提交 → 校验扫描 → 快照钉 → 升正放行"
 BAD_STATUS = {"未对齐", "越界", "重叠", "校验不符", "阻断", "失败"}
@@ -97,6 +98,9 @@ def snapshot(ref: str = "") -> dict[str, Any]:
             "scrub_match": flags.get("scrub_match"),
             "snap_pinned": flags.get("snap_pinned"),
         },
+        # sparsemap-14：每个联读面板都带上同一把试区段图回写闸门的状态，
+        # 保证报告详情 / 区段工作台 / 打洞附页读到同一个「回写禁」裁定。
+        "writeback_gate": writeback_gate.gate_state(chosen),
     }
 
 
@@ -150,3 +154,24 @@ def board() -> dict[str, Any]:
 
 def run_probe(text: str = "", hex_blob: str = "") -> dict[str, Any]:
     return probe_payload(text, hex_blob)
+
+
+# ---------------------------------------------------------------------------
+# sparsemap-14：回写闸门公开面再导出，外部可继续从 services.map_gate 接入。
+# 所有名字都指向 services.writeback_gate 的同一实现（同表、同锁、同状态）。
+# ---------------------------------------------------------------------------
+
+WritebackBlocked = writeback_gate.WritebackBlocked
+TrialMapInvalid = writeback_gate.TrialMapInvalid
+writeback = writeback_gate.writeback
+gate_state = writeback_gate.gate_state
+surface_board = writeback_gate.surface_board
+report_detail = writeback_gate.report_detail
+reconcile = writeback_gate.reconcile
+sniff = writeback_gate.sniff
+clear_trial = writeback_gate.clear_trial
+mark_official = writeback_gate.mark_official
+declare_report = writeback_gate.declare_report
+seal_from_promote = writeback_gate.seal_from_promote
+metrics = writeback_gate.metrics
+ensure_writeback_schema = writeback_gate.ensure_schema

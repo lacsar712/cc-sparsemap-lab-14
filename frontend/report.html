@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>稀疏映射台 · 一致性报告详情</title>
+  <link rel="stylesheet" href="/static/css/sparsemap.css" />
+</head>
+<body class="sm-shell">
+<nav class="sm-rail"><div class="brand">稀疏映射台</div>
+<a href="/volumes.html">卷册登记</a>
+<a href="/extents.html">区段分配</a>
+<a href="/punches.html">打洞回收</a>
+<a href="/journals.html">区段日志提交</a>
+<a href="/scrubs.html">校验扫描</a>
+<a href="/snaps.html">快照钉</a>
+<a href="/promotes.html">升正放行</a>
+<a href="/report.html">一致性报告</a>
+<button type="button" id="btn-logout">退出</button></nav>
+  <div class="sm-main">
+    <header class="sm-head">
+      <h1>一致性报告详情 · 回写闸门</h1>
+      <p class="muted">报告主行 → 区段边 → 打洞边 → 影子试图账实对账；报告一旦已升正，试区段图回写口封死。</p>
+      <p>报告详情、区段分配工作台列表、打洞嗅探附页进度共用同一个报告键与同一条拒因；当班只留一种灯：试图灯（未清）或可推进灯（清理后）。</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card">
+      <div class="card-head"><h2>报告键</h2></div>
+      <div class="row">
+        <label>报告键 / 放行编号 / 快照编号 / 卷册编号<input id="report-key" value="PRM-A" style="min-width:260px" /></label>
+        <button type="button" id="btn-report-load">加载报告对账</button>
+        <button type="button" id="btn-report-seal" data-write-only>标记正式封板（已升正）</button>
+      </div>
+      <p class="muted">可填 PRM-A、SNP-A、VOL-A 任一别名，闸门会收成同一个规范报告键。</p>
+    </section>
+
+    <section class="card">
+      <h2>报告详情 · 主行 / 唯一徽标 / 账实一致</h2>
+      <div id="report-detail-box" class="gate-detail-host"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>打洞嗅探附页进度（同键重嗅 · 反可分配假绿）</h2>
+      <div class="row">
+        <button type="button" id="btn-sniff">重嗅附页</button>
+        <span class="muted">正式报告下影子试图永不亮「可分配」。</span>
+      </div>
+      <div id="sniff-box"></div>
+      <details><summary>嗅探原始 JSON</summary><pre id="sniff-out" class="mono"></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>报告口 · 试区段图回写（双口之一）</h2>
+      <label>试区段图文本<textarea id="report-map-text" rows="4">VOL VOL-A 65536
+EXT 16384 8</textarea></label>
+      <div class="trial-writeback-box" data-write-only>
+        <button type="button" id="btn-report-writeback" data-write-only>经报告口回写试区段图</button>
+      </div>
+      <pre id="report-writeback-out" class="mono"></pre>
+      <p class="muted">报告正式封板后本口与区段口统一被闸门拒绝（HTTP 409，code=WRITEBACK_SEALED），试图边计数不涨。</p>
+    </section>
+
+    <section class="card">
+      <h2>三页回写闸门看板</h2>
+      <div id="gate-board"></div>
+    </section>
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/gate.js"></script>
+  <script src="/static/js/pages/report.js"></script>
+</body>
+</html>

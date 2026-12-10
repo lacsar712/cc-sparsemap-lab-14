@@ -15,6 +15,7 @@
 <a href="/scrubs.html">校验扫描</a>
 <a href="/snaps.html">快照钉</a>
 <a href="/promotes.html">升正放行</a>
+<a href="/report.html">一致性报告</a>
 <button type="button" id="btn-logout">退出</button></nav>
   <div class="sm-main">
     <header class="sm-head">
@@ -26,6 +27,7 @@
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
       <div class="card-head"><h2>在册数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="list-gate-banner"></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
@@ -63,11 +65,26 @@
       <button type="button" id="btn-probe">试算打洞</button>
       <pre id="probe-out" class="mono"></pre></section>
     <section class="card">
+      <h2>打洞嗅探附页进度（回写禁 · 反假绿）</h2>
+      <div class="row">
+        <label>报告键（PRM-A / SNP-A / VOL-A 同源）<input id="sniff-key" value="VOL-A" /></label>
+        <button type="button" id="btn-sniff">重嗅附页进度</button>
+      </div>
+      <p class="muted">附页逐边重嗅：正式报告下的影子试图一律判「不可分配 · 回写禁」，假绿计数必须为 0；拒因与报告详情、区段工作台同源。</p>
+      <div id="sniff-box"></div>
+      <details><summary>嗅探原始 JSON</summary><pre id="sniff-out" class="mono"></pre></details>
+    </section>
+    <section class="card">
+      <h2>回写闸门 · 键看板</h2>
+      <div id="gate-board"></div>
+    </section>
+    <section class="card">
       <h2>阻断队列</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/gate.js"></script>
   <script src="/static/js/pages/punches.js"></script>
 </body>
 </html>

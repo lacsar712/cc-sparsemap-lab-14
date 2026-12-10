@@ -15,6 +15,7 @@
 <a href="/scrubs.html">校验扫描</a>
 <a href="/snaps.html">快照钉</a>
 <a href="/promotes.html">升正放行</a>
+<a href="/report.html">一致性报告</a>
 <button type="button" id="btn-logout">退出</button></nav>
   <div class="sm-main">
     <header class="sm-head">
@@ -55,11 +56,25 @@
     </section>
 
     <section class="card">
+      <h2>一致性报告详情（已升正即封板 · 试区段图回写禁）</h2>
+      <div class="row">
+        <label>报告键（PRM-A / SNP-A / VOL-A 同源）<input id="report-key" value="PRM-A" /></label>
+        <button type="button" id="btn-report-load">查看报告详情</button>
+        <button type="button" id="btn-report-seal" data-write-only>标记正式封板</button>
+        <a class="gate-link" href="/report.html?key=PRM-A" id="btn-report-full">打开完整报告页 →</a>
+      </div>
+      <div id="report-detail-box" class="gate-detail-host"><p class="muted">输入报告键后点「查看报告详情」；报告升正后此处与区段工作台、打洞附页同挂回写禁。</p></div>
+      <h3>回写闸门 · 全键看板</h3>
+      <div id="gate-board"></div>
+    </section>
+
+    <section class="card">
       <h2>阻断队列</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/gate.js"></script>
   <script src="/static/js/pages/promotes.js"></script>
 </body>
 </html>

@@ -106,6 +106,7 @@ def summarize() -> dict[str, Any]:
 
 
 def page_bundle() -> dict[str, Any]:
+    from services import writeback_gate
     return {
         "service": "extents_svc",
         "title": "区段分配",
@@ -114,6 +115,7 @@ def page_bundle() -> dict[str, Any]:
         "check_one": check_one(),
         "note": "区段分配负责本页写口，跨页是否可升正由映射门汇总。",
         "key_field": "ext_code",
+        "writeback_gate_board": writeback_gate.surface_board(),
     }
 
 def ext_check_01() -> str:

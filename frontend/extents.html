@@ -15,6 +15,7 @@
 <a href="/scrubs.html">校验扫描</a>
 <a href="/snaps.html">快照钉</a>
 <a href="/promotes.html">升正放行</a>
+<a href="/report.html">一致性报告</a>
 <button type="button" id="btn-logout">退出</button></nav>
   <div class="sm-main">
     <header class="sm-head">
@@ -26,6 +27,7 @@
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
       <div class="card-head"><h2>在册数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="list-gate-banner"></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
@@ -53,19 +55,31 @@
       <pre id="cross-out" class="mono"></pre>
       <div id="readiness-box" class="muted"></div>
     </section>
-<section class="card"><h2>区段试算</h2>
-      <label>映射文本<textarea id="probe-text" rows="5">VOL VOL-FIX 65536
-EXT 0 4096
-EXT 8192 1024
-PUNCH 2048 512</textarea></label>
-      <button type="button" id="btn-probe">试算区段</button>
-      <pre id="probe-out" class="mono"></pre></section>
+<section class="card"><h2>区段试算 / 试区段图回写（区段口）</h2>
+      <label>映射文本<textarea id="probe-text" rows="5">VOL VOL-A 65536
+EXT 16384 8
+EXT 16400 8</textarea></label>
+      <div class="row">
+        <button type="button" id="btn-probe">试算区段</button>
+      </div>
+      <pre id="probe-out" class="mono"></pre>
+      <div class="trial-writeback-box" data-write-only>
+        <label>报告键（PRM-A / SNP-A / VOL-A 同源）<input id="trial-key" value="VOL-A" /></label>
+        <button type="button" id="btn-trial-writeback" data-write-only>回写试区段图（区段口）</button>
+      </div>
+      <p class="muted">正式报告升正后，本口由回写闸门封死：被拒回写不落任何试图边，计数不涨，页面同挂「回写禁」拒因。</p>
+      <pre id="trial-writeback-out" class="mono"></pre></section>
+    <section class="card">
+      <h2>回写闸门 · 区段工作台列表（三页共挂同一裁定）</h2>
+      <div id="gate-board"></div>
+    </section>
     <section class="card">
       <h2>阻断队列</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/gate.js"></script>
   <script src="/static/js/pages/extents.js"></script>
 </body>
 </html>

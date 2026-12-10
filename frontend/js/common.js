@@ -56,6 +56,9 @@ window.SM = {
     if (me.user.role !== "mapper") {
       document.querySelectorAll("[data-write-only]").forEach((el) => {
         el.style.opacity = "0.55";
+        // 属性可能直接标在按钮/输入控件自身（如各页「提交写入」、报告页封板按钮），
+        // querySelectorAll 不含 el 自身，这里补齐：只读角色连自身控件一并禁用。
+        if (el.matches && el.matches("button,input,select,textarea")) el.disabled = true;
         el.querySelectorAll("input,button,select,textarea").forEach((node) => { node.disabled = true; });
       });
     }

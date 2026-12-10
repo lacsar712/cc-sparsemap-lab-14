@@ -135,6 +135,110 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         payload = body or {}
         return json_bytes(gate.run_probe(str(payload.get("text") or ""), str(payload.get("hex") or ""))) + (None, None, None)
 
+    # ---- sparsemap-14：试区段图回写闸门（报告详情 / 区段工作台 / 打洞附页共用）----
+    wb_alias_paths = {
+        "/api/extents/trial-writeback", "/api/extents/writeback", "/api/extents/trial-clear",
+        "/api/punches/sniff", "/api/punches/sniff-appendix",
+        "/api/trial/writeback", "/api/trial/clear",
+        "/api/reports/writeback", "/api/reports/detail", "/api/reports/reconcile",
+    }
+    if path.startswith("/api/gate/") or path in wb_alias_paths:
+        from services import writeback_gate as wb
+
+        def _qkey() -> str:
+            for name in ("key", "ref", "report_key"):
+                val = req.query.get(name)
+                if val:
+                    return str(val)
+            return ""
+
+        try:
+            require_login(req)
+        except PermissionError as exc:
+            return _denied(exc)
+        qkey = _qkey()
+        action = path.strip("/").split("/")[-1]
+        payload = body or {}
+
+        if method == "GET":
+            try:
+                if action in ("state", "gate-state", "badge"):
+                    wb_data = wb.gate_state(qkey)
+                elif action in ("surfaces", "surface-board", "board-state"):
+                    wb_data = wb.surface_board()
+                elif action in ("report-detail", "report_detail", "detail"):
+                    wb_data = wb.report_detail(qkey)
+                elif action in ("reconcile", "reconciliation", "ledger"):
+                    wb_data = wb.reconcile(qkey)
+                elif action in ("sniff", "sniff-appendix"):
+                    wb_data = wb.sniff(key=qkey)
+                elif action == "metrics":
+                    wb_data = wb.metrics()
+                else:
+                    return json_bytes({"ok": False, "error": "未知回写闸门动作: " + action}, 404) + (None, None, None)
+            except Exception as exc:  # 闸门读面不应把栈抛给页面
+                return json_bytes({"ok": False, "error": str(exc)}, 400) + (None, None, None)
+            return json_bytes(wb_data) + (None, None, None)
+
+        if method == "POST":
+            # 嗅探是只读裁定：observer 也能看重嗅附页，且服务端保证永不产假绿。
+            if action in ("sniff", "sniff-appendix"):
+                try:
+                    wb_data = wb.sniff(key=str(payload.get("key") or payload.get("ref") or qkey), payload=payload)
+                except Exception as exc:
+                    return json_bytes({"ok": False, "error": str(exc)}, 400) + (None, None, None)
+                return json_bytes(wb_data) + (None, None, None)
+
+            try:
+                wuser = require_write(req)
+            except PermissionError as exc:
+                return _denied(exc)
+            actor = str(wuser.get("username") or "system")
+
+            if action in ("writeback", "trial-writeback", "report-writeback") or path in (
+                "/api/trial/writeback", "/api/extents/trial-writeback",
+                "/api/extents/writeback", "/api/reports/writeback",
+            ):
+                wb_payload = dict(payload)
+                if path in ("/api/gate/report-writeback", "/api/reports/writeback") or action == "report-writeback":
+                    wb_payload["port"] = "report"
+                elif path.startswith("/api/extents/") or path == "/api/trial/writeback" or action == "trial-writeback":
+                    wb_payload["port"] = "segment"
+                try:
+                    wb_data = wb.writeback(wb_payload, actor=actor)
+                except wb.WritebackBlocked as exc:
+                    return json_bytes(
+                        {"ok": False, "error": str(exc), "code": exc.code, "key": exc.key, "gate": exc.state},
+                        409,
+                    ) + (None, None, None)
+                except ValueError as exc:
+                    return json_bytes({"ok": False, "error": str(exc)}, 400) + (None, None, None)
+                return json_bytes(wb_data) + (None, None, None)
+
+            if action in ("clear-trial", "clear", "trial-clear") or path in ("/api/trial/clear", "/api/extents/trial-clear"):
+                ckey = str(payload.get("key") or payload.get("ref") or qkey)
+                try:
+                    wb_data = wb.clear_trial(ckey, actor)
+                except Exception as exc:
+                    return json_bytes({"ok": False, "error": str(exc)}, 400) + (None, None, None)
+                return json_bytes(wb_data) + (None, None, None)
+
+            if action == "report":
+                wb_data = wb.declare_report(payload, actor)
+                return json_bytes(wb_data) + (None, None, None)
+
+            if action in ("seal", "mark-official"):
+                skey = str(payload.get("key") or payload.get("ref") or qkey)
+                try:
+                    wb_data = wb.mark_official(skey, actor, status=str(payload.get("status") or "已升正"))
+                except Exception as exc:
+                    return json_bytes({"ok": False, "error": str(exc)}, 400) + (None, None, None)
+                return json_bytes(wb_data) + (None, None, None)
+
+            return json_bytes({"ok": False, "error": "未知回写闸门动作: " + action}, 404) + (None, None, None)
+
+        return json_bytes({"ok": False, "error": "方法不允许"}, 405) + (None, None, None)
+
     if path.startswith("/api/map/") and method == "POST":
         try:
             require_login(req)

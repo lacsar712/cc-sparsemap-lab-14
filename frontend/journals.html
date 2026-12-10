@@ -15,6 +15,7 @@
 <a href="/scrubs.html">校验扫描</a>
 <a href="/snaps.html">快照钉</a>
 <a href="/promotes.html">升正放行</a>
+<a href="/report.html">一致性报告</a>
 <button type="button" id="btn-logout">退出</button></nav>
   <div class="sm-main">
     <header class="sm-head">
@@ -26,6 +27,7 @@
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
       <div class="card-head"><h2>在册数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="list-gate-banner"></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
@@ -60,11 +62,16 @@ punch 1024 512</textarea></label>
       <button type="button" id="btn-probe">重放日志</button>
       <pre id="probe-out" class="mono"></pre></section>
     <section class="card">
+      <h2>回写闸门 · 报告键状态（与报告详情/区段/打洞同源）</h2>
+      <div id="gate-board"></div>
+    </section>
+    <section class="card">
       <h2>阻断队列</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>
   <script src="/static/js/common.js"></script>
+  <script src="/static/js/gate.js"></script>
   <script src="/static/js/pages/journals.js"></script>
 </body>
 </html>

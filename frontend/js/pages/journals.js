@@ -1,6 +1,16 @@
 (function () {
   const api = "/api/journals";
   const title = "区段日志提交";
+  async function refreshGate() {
+    try {
+      const st = await SMGate.state("VOL-A");
+      SMGate.renderStateBanner(document.getElementById("list-gate-banner"), st);
+    } catch (e) { /* 闸门读面失败不阻塞日志表 */ }
+    try {
+      const board = await SMGate.surfaces();
+      SMGate.renderBoard(document.getElementById("gate-board"), board);
+    } catch (e) { /* 同上 */ }
+  }
   async function refresh() {
     const rows = await SM.get(api);
     SM.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "jrn_code"]);
@@ -12,6 +22,7 @@
       page: page,
       bundle_head: (bundle.lines || []).slice(0, 2)
     }, null, 2);
+    await refreshGate();
   }
   function bind() {
     SM.wireChrome();
@@ -47,6 +58,7 @@
         document.getElementById("probe-out").textContent = JSON.stringify(out, null, 2);
       } catch (ex) { SM.flash(ex, true); }
     };
+    document.addEventListener("smgate:changed", () => { refreshGate().catch(() => {}); });
   }
   function start() {
     bind();

@@ -99,6 +99,7 @@ def summarize() -> dict[str, Any]:
 
 
 def page_bundle() -> dict[str, Any]:
+    from services import writeback_gate
     return {
         "service": "punches_svc",
         "title": "打洞回收",
@@ -107,6 +108,8 @@ def page_bundle() -> dict[str, Any]:
         "check_one": check_one(),
         "note": "打洞回收负责本页写口，跨页是否可升正由映射门汇总。",
         "key_field": "punch_code",
+        "writeback_gate_board": writeback_gate.surface_board(),
+        "sniff": writeback_gate.sniff("VOL-A"),
     }
 
 def pun_check_01() -> str:
